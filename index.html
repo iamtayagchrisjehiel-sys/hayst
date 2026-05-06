@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STS Summative Quiz | 30 Questions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .bubble {
+            position: fixed;
+            bottom: -100px;
+            background: rgba(139, 92, 246, 0.1);
+            border-radius: 50%;
+            animation: rise 15s infinite ease-in;
+            pointer-events: none;
+        }
+        @keyframes rise {
+            0% { bottom: -100px; transform: translateX(0) scale(1); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { bottom: 100vh; transform: translateX(100px) scale(0.5); opacity: 0; }
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+        .option-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+        }
+        .option-card:hover:not(.disabled) {
+            transform: translateY(-2px);
+            background: rgba(139, 92, 246, 0.1);
+            border-color: rgba(139, 92, 246, 0.3);
+            box-shadow: 0 10px 40px -10px rgba(139, 92, 246, 0.3);
+        }
+        .option-card.selected {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: #8b5cf6;
+        }
+        .option-card.correct {
+            background: rgba(34, 197, 94, 0.2) !important;
+            border-color: #22c55e !important;
+            animation: pulse-green 0.5s ease;
+        }
+        .option-card.wrong {
+            background: rgba(239, 68, 68, 0.2) !important;
+            border-color: #ef4444 !important;
+            animation: shake 0.5s ease;
+        }
+        @keyframes pulse-green {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #8b5cf6 0%, #ec4899 100%);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
+            transition: width 0.5s ease;
+        }
+        .badge-mc { background: linear-gradient(135deg, #8b5cf6, #ec4899); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); }
+        ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.5); border-radius: 4px; }
+        .title-gradient {
+            background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 50%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+        @keyframes shimmer {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.2); }
+        }
+        .review-card { border-left: 4px solid; }
+        .review-correct { border-left-color: #22c55e; }
+        .review-wrong { border-left-color: #ef4444; }
+        .beaker { animation: bob 3s ease-in-out infinite; }
+        @keyframes bob {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="text-white">
+    <div id="bubbles"></div>
+    <div class="min-h-screen flex items-center justify-center p-4 relative z-10">
+        <div class="w-full max-w-4xl">
+            <!-- Start Screen -->
+            <div id="startScreen" class="glass-card rounded-3xl p-8 md:p-12 text-center">
+                <div class="beaker mb-6 text-6xl">🧪</div>
+                <h1 class="font-display text-4xl md:text-5xl font-bold mb-4 title-gradient">Science, Technology & Society</h1>
+                <div class="flex justify-center mb-4">
+                    <span class="badge-mc px-6 py-2 rounded-full text-sm font-bold text-white">SUMMATIVE QUIZ</span>
+                </div>
+                <p class="text-xl text-gray-300 mb-2">2nd Semester (A.Y. 2025-2026)</p>
+                <p class="text-sm text-purple-400 mb-6">Multiple Choice (30pts) | JHCSC</p>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 text-sm">
+                    <div class="glass-card rounded-xl p-4 border-purple-500/30">
+                        <div class="text-3xl font-bold text-purple-400">30</div>
+                        <div class="text-gray-400">Questions</div>
+                    </div>
+                    <div class="glass-card rounded-xl p-4 border-pink-500/30">
+                        <div class="text-3xl font-bold text-pink-400">1</div>
+                        <div class="text-gray-400">Attempt</div>
+                    </div>
+                    <div class="glass-card rounded-xl p-4 border-blue-500/30">
+                        <div class="text-3xl font-bold text-blue-400">∞</div>
+                        <div class="text-gray-400">Minutes</div>
+                    </div>
+                    <div class="glass-card rounded-xl p-4 border-emerald-500/30">
+                        <div class="text-3xl font-bold text-emerald-400">60%</div>
+                        <div class="text-gray-400">Passing</div>
+                    </div>
+                </div>
+                <button onclick="startQuiz()" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold py-4 px-12 rounded-full text-xl transition-all transform hover:scale-105 shadow-lg shadow-purple-500/30">Start Summative Quiz 🚀</button>
+                <p class="mt-8 text-sm text-gray-500">"Stronger and Bolder JHCSC for Quality Tertiary Education"</p>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div id="quizScreen" class="hidden">
+                <div class="glass-card rounded-2xl p-6 mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm font-semibold text-gray-400">Question <span id="currentQ" class="text-white text-lg">1</span>/30</span>
+                        <span class="text-sm font-semibold text-purple-400">Score: <span id="currentScore">0</span></span>
+                    </div>
+                    <div class="w-full bg-gray-800 rounded-full h-3 overflow-hidden">
+                        <div id="progressBar" class="progress-fill h-full rounded-full" style="width: 3.3%"></div>
+                    </div>
+                </div>
+                <div class="glass-card rounded-3xl p-6 md:p-8 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4">
+                        <span class="badge-mc px-3 py-1 rounded-full text-xs font-bold">Multiple Choice</span>
+                    </div>
+                    <div class="mb-6 mt-4">
+                        <h2 id="questionText" class="font-display text-xl md:text-2xl font-bold leading-relaxed"></h2>
+                    </div>
+                    <div id="optionsContainer" class="space-y-3"></div>
+                    <div id="feedbackSection" class="hidden mt-6 p-4 rounded-xl bg-opacity-20 border border-opacity-30">
+                        <div class="flex items-start gap-3">
+                            <span id="feedbackIcon" class="text-2xl"></span>
+                            <div>
+                                <h3 id="feedbackTitle" class="font-bold mb-1"></h3>
+                                <p id="feedbackText" class="text-sm text-gray-300"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-between items-center">
+                        <button id="prevBtn" onclick="prevQuestion()" class="hidden px-6 py-2 rounded-full border border-gray-600 text-gray-400 hover:text-white hover:border-white transition-colors">← Previous</button>
+                        <div class="flex-1"></div>
+                        <button id="submitBtn" onclick="submitAnswer()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105 shadow-lg shadow-purple-500/30">Submit Answer</button>
+                        <button id="nextBtn" onclick="nextQuestion()" class="hidden bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105">Next Question →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div id="resultsScreen" class="hidden glass-card rounded-3xl p-8 md:p-12 text-center">
+                <div class="mb-6 text-6xl" id="resultEmoji">🎉</div>
+                <h2 class="font-display text-4xl font-bold mb-2 title-gradient">Quiz Completed!</h2>
+                <p class="text-gray-400 mb-8">Great job finishing the summative quiz! Here's how you did:</p>
+                <div class="grid grid-cols-3 gap-4 mb-8">
+                    <div class="glass-card rounded-xl p-6">
+                        <div id="correctCount" class="text-4xl font-bold text-emerald-400">0</div>
+                        <div class="text-sm text-gray-400 mt-1">Correct</div>
+                    </div>
+                    <div class="glass-card rounded-xl p-6">
+                        <div id="wrongCount" class="text-4xl font-bold text-red-400">0</div>
+                        <div class="text-sm text-gray-400 mt-1">Incorrect</div>
+                    </div>
+                    <div class="glass-card rounded-xl p-6">
+                        <div id="percentage" class="text-4xl font-bold text-purple-400">0%</div>
+                        <div class="text-sm text-gray-400 mt-1">Accuracy</div>
+                    </div>
+                </div>
+                <div class="glass-card rounded-xl p-6 mb-8 text-left">
+                    <h3 class="font-bold text-lg mb-4 text-purple-400">Performance Assessment</h3>
+                    <p id="performanceText" class="text-gray-300 leading-relaxed"></p>
+                </div>
+                <div class="flex gap-4 justify-center flex-wrap">
+                    <button onclick="showReview()" class="bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 px-8 rounded-full transition-all">Review Answers</button>
+                    <button onclick="restartQuiz()" class="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105 shadow-lg">Try Again 🔄</button>
+                </div>
+                <p class="mt-8 text-sm text-gray-500">JHCSC | Dean of Students</p>
+            </div>
+
+            <!-- Review Screen -->
+            <div id="reviewScreen" class="hidden glass-card rounded-3xl p-6 md:p-8 max-h-[80vh] overflow-y-auto">
+                <div class="flex justify-between items-center mb-6 sticky top-0 bg-opacity-90 backdrop-blur pb-4 border-b border-gray-700">
+                    <h2 class="font-display text-2xl font-bold">Answer Review</h2>
+                    <button onclick="backToResults()" class="text-gray-400 hover:text-white transition-colors">✕ Close</button>
+                </div>
+                <div id="reviewContainer" class="space-y-4"></div>
+            </div>
+        </div>
+    </div>
+
+<script>
+const quizData = [
+    // IMAGE 1 - Questions 1-10
+    {
+        question: "According to Jason Hickel, instead of asking poorer nations to imitate wealthy countries, highly industrialized nations should first ________.",
+        options: [
+            "expand overseas markets through stronger trade control",
+            "reduce patterns of excessive consumption and resource use",
+            "encourage all nations to urbanize at the same rate",
+            "increase foreign loans for immediate modernization"
+        ],
+        answer: 1,
+        explanation: "Jason Hickel argues that wealthy nations should reduce excessive consumption and resource use rather than expecting poorer nations to imitate their unsustainable development model."
+    },
+    {
+        question: "Which of the following inventions does not belong to the ancient times?",
+        options: [
+            "Codex",
+            "Cuneiform",
+            "Hieroglyphics",
+            "Printing press"
+        ],
+        answer: 3,
+        explanation: "The printing press was invented by Johann Gutenberg during the medieval period (15th century), not in ancient times. Codex, cuneiform, and hieroglyphics are all ancient writing systems."
+    },
+    {
+        question: "In Aristotelian philosophy, the highest form of human good is best described as ________.",
+        options: [
+            "possession of wealth and material security",
+            "eudaimonia or flourishing through virtuous activity",
+            "pleasure free from responsibility",
+            "political authority over others"
+        ],
+        answer: 1,
+        explanation: "Aristotle's concept of eudaimonia refers to human flourishing achieved through virtuous activity and the exercise of reason, not mere pleasure or wealth."
+    },
+    {
+        question: "When philosophers speak of 'the good life,' they usually refer to ________.",
+        options: [
+            "a meaningful life guided by reason and virtue",
+            "living with luxury and social recognition",
+            "avoiding hardship whenever possible",
+            "acquiring comfort through technology alone"
+        ],
+        answer: 0,
+        explanation: "In philosophy, 'the good life' refers to a life of meaning guided by reason and virtue, following Aristotelian and Socratic traditions."
+    },
+    {
+        question: "The first writing system known as cuneiform was commonly inscribed on ________.",
+        options: [
+            "processed animal skin manuscripts",
+            "papyrus sheets imported from Egypt",
+            "polished stone monuments",
+            "clay using wedge instruments and left to dry"
+        ],
+        answer: 3,
+        explanation: "Cuneiform was written on clay tablets using a stylus with a wedge-shaped tip. The tablets were then left to dry or baked for permanence."
+    },
+    {
+        question: "Ancient Egyptians commonly used wigs primarily because of ________.",
+        options: [
+            "mandatory religious punishment",
+            "military identification during war",
+            "health and wellness",
+            "classroom tradition among scribes"
+        ],
+        answer: 2,
+        explanation: "Ancient Egyptians used wigs primarily for health reasons—to protect their shaved heads from the sun and to maintain hygiene in a hot climate."
+    },
+    {
+        question: "The invention of the printing press, created to meet the need for spreading information more efficiently is credited to ________.",
+        options: [
+            "Johann Gutenberg",
+            "Alexander Graham Bell",
+            "Charles Darwin",
+            "Aristotle"
+        ],
+        answer: 0,
+        explanation: "Johann Gutenberg invented the movable-type printing press around 1440, revolutionizing the spread of information in Europe."
+    },
+    {
+        question: "The invention of the telephone, which transformed long-distance communication, is developed by ________.",
+        options: [
+            "Alexander Graham Bell",
+            "Johann Gutenberg",
+            "Sigmund Freud",
+            "Samuel M. Kier"
+        ],
+        answer: 0,
+        explanation: "Alexander Graham Bell is credited with inventing the telephone in 1876, which revolutionized long-distance communication."
+    },
+    {
+        question: "Charles Darwin is widely known for explaining ________.",
+        options: [
+            "heliocentric motion of planets",
+            "theory of natural selection",
+            "laws of motion and gravity",
+            "subconscious human behavior"
+        ],
+        answer: 1,
+        explanation: "Charles Darwin (1809-1882) is famous for his theory of natural selection and evolution by means of natural selection, published in 'On the Origin of Species' (1859)."
+    },
+    {
+        question: "The Balik Scientist Program primarily encourages Filipino experts abroad to ________.",
+        options: [
+            "migrate permanently to richer countries",
+            "avoid government institutions",
+            "return and contribute scientific expertise locally",
+            "focus only on private business ventures"
+        ],
+        answer: 2,
+        explanation: "The Balik Scientist Program encourages Filipino scientists and experts abroad to return to the Philippines and share their expertise to accelerate national development."
+    },
+
+    // IMAGE 2 - Questions 11-19
+    {
+        question: "Which one is not an invention during Sumerian civilization??",
+        options: [
+            "Paper or Papyrus",
+            "Cuneiform",
+            "The Plow",
+            "The Great Ziggurat of Ur"
+        ],
+        answer: 0,
+        explanation: "Paper/papyrus was invented by the Egyptians, not the Sumerians. Cuneiform, the plow, and ziggurats are all Sumerian inventions."
+    },
+    {
+        question: "The Salamander Amphibious Tricycle is notable because it can travel on ________.",
+        options: [
+            "railways and tunnels only",
+            "both land surfaces and water routes",
+            "air and sea routes only",
+            "underground passages"
+        ],
+        answer: 1,
+        explanation: "The Salamander Amphibious Tricycle, designed by Victor Llave, can travel on both land and water, making it useful for flood-prone areas."
+    },
+    {
+        question: "Which statement is least likely to describe the usefulness of the Salamander Amphibious Tricycle?",
+        options: [
+            "It may help in flooded urban communities.",
+            "It could assist movement across shallow water areas.",
+            "It may support transport during heavy rains.",
+            "It is designed mainly for outer space travel."
+        ],
+        answer: 3,
+        explanation: "The Salamander is designed for land and water travel, particularly for flooded areas. Outer space travel is completely unrelated to its purpose."
+    },
+    {
+        question: "Bill Joy warned society about the risks connected with robotics, nanotechnology, and ________.",
+        options: [
+            "agricultural irrigation systems",
+            "genetic engineering and self-replicating technologies",
+            "handwritten communication systems",
+            "traditional pottery methods"
+        ],
+        answer: 1,
+        explanation: "Bill Joy's essay 'Why the Future Doesn't Need Us' warned about the GNR triad: Genetics, Nanotechnology, and Robotics (GNR), particularly self-replicating technologies."
+    },
+    {
+        question: "The Information Age is most strongly characterized by the rapid expansion of ________.",
+        options: [
+            "digital information and communication technologies",
+            "cave dwelling systems",
+            "horse-powered transportation",
+            "bronze weapon production"
+        ],
+        answer: 0,
+        explanation: "The Information Age is defined by the rapid expansion of digital information and communication technologies like computers, internet, and smartphones."
+    },
+    {
+        question: "One major social advantage often linked with the Information Age is ________.",
+        options: [
+            "faster communication across long distances",
+            "guaranteed equality of income",
+            "elimination of all conflict",
+            "disappearance of formal education"
+        ],
+        answer: 0,
+        explanation: "The Information Age enabled faster communication across long distances through email, social media, video calls, and instant messaging."
+    },
+    {
+        question: "The abbreviation GMO correctly stands for ________.",
+        options: [
+            "General Molecular Output",
+            "Genetically Modified Organism",
+            "Global Mechanical Operation",
+            "Genetic Manual Object"
+        ],
+        answer: 1,
+        explanation: "GMO stands for Genetically Modified Organism—an organism whose genetic material has been altered using genetic engineering techniques."
+    },
+    {
+        question: "Most GMOs are produced through processes involving ________.",
+        options: [
+            "selective gravity control",
+            "seasonal rainfall patterns",
+            "genetic engineering techniques",
+            "volcanic soil enrichment alone"
+        ],
+        answer: 2,
+        explanation: "GMOs are produced through genetic engineering techniques that directly modify an organism's DNA, not through natural processes."
+    },
+    {
+        question: "DNA is the scientific abbreviation for ________.",
+        options: [
+            "Dynamic Nuclear Arrangement",
+            "Deoxyribonucleic Acid",
+            "Direct Natural Atom",
+            "Digital Nucleic Access"
+        ],
+        answer: 1,
+        explanation: "DNA stands for Deoxyribonucleic Acid, the molecule that carries genetic instructions in all living organisms."
+    },
+
+    // IMAGE 3 - Questions 20-30
+    {
+        question: "Grey/White biotechnology is mainly concerned with ________.",
+        options: [
+            "production using enzymes and microorganisms",
+            "modified plants in agriculture or the food sector",
+            "ocean navigation systems",
+            "genetic engineering utilized for specific food products"
+        ],
+        answer: 0,
+        explanation: "White (industrial) biotechnology uses enzymes and microorganisms for industrial production. Grey biotechnology focuses on environmental restoration. Both involve biological processes for production or remediation."
+    },
+    {
+        question: "Abiotic components of the environment refer to the ________ factors in an ecosystem.",
+        options: [
+            "living and reproductive",
+            "non-living physical and chemical",
+            "human-controlled",
+            "animal-related exclusively"
+        ],
+        answer: 1,
+        explanation: "Abiotic factors are non-living physical and chemical components of an ecosystem such as sunlight, temperature, water, soil, and minerals."
+    },
+    {
+        question: "A portion of incoming solar energy is retained within Earth's atmosphere primarily due to the presence of ________.",
+        options: [
+            "greenhouse gases that absorb and re-emit infrared radiation",
+            "atmospheric clouds that permanently trap all sunlight",
+            "ocean currents that return heat directly to outer space",
+            "mineral deposits beneath Earth's crust generating surface warmth"
+        ],
+        answer: 0,
+        explanation: "Greenhouse gases (CO2, methane, water vapor) absorb and re-emit infrared radiation, trapping heat in Earth's atmosphere—the greenhouse effect."
+    },
+    {
+        question: "Who created the World Wide Web?",
+        options: [
+            "Timothy John Berners-Lee",
+            "Bill Gates",
+            "Steve Jobs",
+            "Mark Zuckerberg"
+        ],
+        answer: 0,
+        explanation: "Sir Timothy John Berners-Lee invented the World Wide Web in 1989 while working at CERN."
+    },
+    {
+        question: "The major goal of STAND Philippines 2000 was to ________.",
+        options: [
+            "eliminate all imported products immediately",
+            "accelerate national development through science and technology",
+            "replace agriculture with entertainment industries",
+            "abolish research institutions nationwide"
+        ],
+        answer: 1,
+        explanation: "STAND (Science and Technology Agenda for National Development) Philippines 2000 aimed to accelerate national development through science and technology during the Ramos administration."
+    },
+    {
+        question: "According to the course module, which invention marked the beginning of the Information Age?",
+        options: [
+            "printing press",
+            "radio broadcasting",
+            "television networks",
+            "computer technology"
+        ],
+        answer: 0,
+        explanation: "The printing press (15th century) is often considered the beginning of the Information Age as it enabled mass production of information. However, some scholars mark the computer/internet era as the true Information Age. Based on standard STS modules, the printing press is cited as the foundational invention."
+    },
+    {
+        question: "A responsible student's use of social media should primarily demonstrate ________.",
+        options: [
+            "ethical communication and critical judgment online",
+            "unlimited sharing without verification",
+            "anonymous harassment for entertainment",
+            "dependence on trends for identity"
+        ],
+        answer: 0,
+        explanation: "Responsible social media use requires ethical communication, critical thinking, and judgment before sharing information online."
+    },
+    {
+        question: "According to Bill Joy, the phrase 'the future does not need us' reflects fear that advanced technologies may ________.",
+        options: [
+            "remove all human creativity immediately",
+            "endanger humanity if used without reflection and control",
+            "make books disappear permanently",
+            "stop scientific progress entirely"
+        ],
+        answer: 1,
+        explanation: "Bill Joy feared that genetics, nanotechnology, and robotics (GNR) could endanger humanity if developed and used without proper ethical reflection and control mechanisms."
+    },
+    {
+        question: "In the philosophy of Martin Heidegger, 'Enframing' refers to a way of thinking that ________.",
+        options: [
+            "uses technology to turn nature into a resource for efficient use",
+            "applies technology to improve nature while preserving its original essence",
+            "rejects all scientific discovery as harmful to humanity",
+            "prevents industrial innovation by opposing modern machines"
+        ],
+        answer: 0,
+        explanation: "Heidegger's 'Enframing' (Gestell) describes how modern technology reveals nature as 'standing-reserve'—a stockpile of resources to be efficiently exploited and used."
+    },
+    {
+        question: "A community receives free internet access, but only citizens with gadgets and digital skills benefit. This situation best illustrates ________.",
+        options: [
+            "universal equality through technology",
+            "rejection of technological progress",
+            "complete success of modernization",
+            "the digital divide despite infrastructure access"
+        ],
+        answer: 3,
+        explanation: "The digital divide refers to the gap between those who have access to technology and the skills to use it versus those who don't, even when infrastructure is available."
+    },
+    {
+        question: "A company releases powerful AI tools without safety testing because profits are urgent. From an STS perspective, this action mainly shows ________.",
+        options: [
+            "responsible innovation through careful planning",
+            "proper use of sustainable science",
+            "technical arrogance without ethical accountability",
+            "rejection of modern development"
+        ],
+        answer: 2,
+        explanation: "Releasing untested AI for profit demonstrates technical arrogance—prioritizing technological capability and profit over ethical responsibility and public safety."
+    }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let userAnswers = [];
+let selectedOption = null;
+
+function createBubbles() {
+    const container = document.getElementById('bubbles');
+    for (let i = 0; i < 15; i++) {
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.style.left = Math.random() * 100 + '%';
+        bubble.style.width = Math.random() * 60 + 20 + 'px';
+        bubble.style.height = bubble.style.width;
+        bubble.style.animationDelay = Math.random() * 15 + 's';
+        bubble.style.animationDuration = Math.random() * 10 + 10 + 's';
+        container.appendChild(bubble);
+    }
+}
+
+createBubbles();
+
+function startQuiz() {
+    document.getElementById('startScreen').classList.add('hidden');
+    document.getElementById('quizScreen').classList.remove('hidden');
+    loadQuestion();
+}
+
+function loadQuestion() {
+    const q = quizData[currentQuestion];
+    selectedOption = null;
+    document.getElementById('currentQ').textContent = currentQuestion + 1;
+    document.getElementById('progressBar').style.width = ((currentQuestion + 1) / 30 * 100) + '%';
+    document.getElementById('currentScore').textContent = score;
+    document.getElementById('questionText').textContent = q.question;
+
+    const container = document.getElementById('optionsContainer');
+    container.innerHTML = '';
+
+    q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-card w-full text-left p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-all flex items-center gap-3';
+        btn.innerHTML = `<span class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-sm font-bold">${String.fromCharCode(65 + idx)}</span><span class="flex-1">${opt}</span>`;
+        btn.onclick = () => selectOption(idx, btn);
+        container.appendChild(btn);
+    });
+
+    document.getElementById('feedbackSection').classList.add('hidden');
+    document.getElementById('submitBtn').classList.remove('hidden');
+    document.getElementById('nextBtn').classList.add('hidden');
+
+    if (currentQuestion > 0) document.getElementById('prevBtn').classList.remove('hidden');
+    else document.getElementById('prevBtn').classList.add('hidden');
+
+    if (userAnswers[currentQuestion] !== undefined) showAnsweredState();
+}
+
+function selectOption(index, btnElement) {
+    if (userAnswers[currentQuestion] !== undefined) return;
+    document.querySelectorAll('.option-card').forEach(card => card.classList.remove('selected'));
+    btnElement.classList.add('selected');
+    selectedOption = index;
+}
+
+function submitAnswer() {
+    if (selectedOption === null) { alert('Please select an answer!'); return; }
+    const q = quizData[currentQuestion];
+    const isCorrect = selectedOption === q.answer;
+
+    userAnswers[currentQuestion] = {
+        question: q.question,
+        userAnswer: selectedOption,
+        correctAnswer: q.options[q.answer],
+        isCorrect: isCorrect,
+        explanation: q.explanation
+    };
+
+    if (isCorrect) score++;
+    showFeedback(isCorrect, q);
+
+    document.querySelectorAll('.option-card').forEach(el => { 
+        el.classList.add('disabled'); 
+        el.style.pointerEvents = 'none';
+    });
+
+    const cards = document.querySelectorAll('.option-card');
+    if (isCorrect) cards[selectedOption].classList.add('correct');
+    else { 
+        cards[selectedOption].classList.add('wrong'); 
+        cards[q.answer].classList.add('correct'); 
+    }
+
+    document.getElementById('submitBtn').classList.add('hidden');
+    document.getElementById('nextBtn').classList.remove('hidden');
+    document.getElementById('currentScore').textContent = score;
+}
+
+function showFeedback(isCorrect, q) {
+    const section = document.getElementById('feedbackSection');
+    const icon = document.getElementById('feedbackIcon');
+    const title = document.getElementById('feedbackTitle');
+    const text = document.getElementById('feedbackText');
+    section.classList.remove('hidden');
+
+    if (isCorrect) {
+        section.className = 'mt-6 p-4 rounded-xl bg-emerald-500/20 border border-emerald-500/30';
+        icon.textContent = '✅'; 
+        title.textContent = 'Correct!'; 
+        title.className = 'font-bold mb-1 text-emerald-400';
+    } else {
+        section.className = 'mt-6 p-4 rounded-xl bg-red-500/20 border border-red-500/30';
+        icon.textContent = '❌'; 
+        title.textContent = 'Incorrect'; 
+        title.className = 'font-bold mb-1 text-red-400';
+    }
+    text.textContent = q.explanation;
+}
+
+function showAnsweredState() {
+    const saved = userAnswers[currentQuestion];
+    const q = quizData[currentQuestion];
+    showFeedback(saved.isCorrect, q);
+
+    document.querySelectorAll('.option-card').forEach(el => { 
+        el.classList.add('disabled'); 
+        el.style.pointerEvents = 'none';
+    });
+
+    const cards = document.querySelectorAll('.option-card');
+    if (saved.isCorrect) cards[saved.userAnswer].classList.add('correct');
+    else { 
+        cards[saved.userAnswer].classList.add('wrong'); 
+        cards[q.answer].classList.add('correct'); 
+    }
+
+    document.getElementById('submitBtn').classList.add('hidden');
+    document.getElementById('nextBtn').classList.remove('hidden');
+}
+
+function nextQuestion() {
+    if (currentQuestion < 29) { currentQuestion++; loadQuestion(); }
+    else showResults();
+}
+
+function prevQuestion() {
+    if (currentQuestion > 0) { currentQuestion--; loadQuestion(); }
+}
+
+function showResults() {
+    document.getElementById('quizScreen').classList.add('hidden');
+    document.getElementById('resultsScreen').classList.remove('hidden');
+    const correct = userAnswers.filter(a => a.isCorrect).length;
+    const wrong = 30 - correct;
+    const percentage = Math.round((correct / 30) * 100);
+
+    document.getElementById('correctCount').textContent = correct;
+    document.getElementById('wrongCount').textContent = wrong;
+    document.getElementById('percentage').textContent = percentage + '%';
+
+    let perfText = '', emoji = '';
+    if (percentage >= 90) {
+        perfText = 'Outstanding! You have an excellent grasp of Science, Technology, and Society concepts. You clearly understand environmental ethics, ancient inventions, philosophical foundations, Philippine S&T programs, and modern technological issues. Great job!';
+        emoji = '🏆'; 
+        triggerConfetti();
+    } else if (percentage >= 75) {
+        perfText = 'Great work! You have a solid understanding of the STS module. You know the key concepts about Jason Hickel, ancient inventions, information age, biotechnology, and Heidegger philosophy. Review a few missed topics and you will be fully prepared!';
+        emoji = '⭐'; 
+        triggerConfetti();
+    } else if (percentage >= 60) {
+        perfText = 'Good effort! You understand the basics but should review some areas. Focus on the lessons about environmental philosophy, digital divide, Balik Scientist Program, and Bill Joy warnings to strengthen your knowledge.';
+        emoji = '📚';
+    } else {
+        perfText = 'Keep practicing! Review the module lessons more carefully—pay special attention to the philosophical concepts, historical inventions, modern technology ethics, and Philippine S&T programs. You can do it!';
+        emoji = '💪';
+    }
+
+    document.getElementById('performanceText').textContent = perfText;
+    document.getElementById('resultEmoji').textContent = emoji;
+}
+
+function triggerConfetti() {
+    const duration = 3000;
+    const end = Date.now() + duration;
+    (function frame() {
+        confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#8b5cf6', '#ec4899', '#f59e0b'] });
+        confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#8b5cf6', '#ec4899', '#f59e0b'] });
+        if (Date.now() < end) requestAnimationFrame(frame);
+    }());
+}
+
+function showReview() {
+    document.getElementById('resultsScreen').classList.add('hidden');
+    document.getElementById('reviewScreen').classList.remove('hidden');
+    const container = document.getElementById('reviewContainer');
+    container.innerHTML = '';
+
+    userAnswers.forEach((ans, idx) => {
+        const div = document.createElement('div');
+        div.className = `review-card glass-card rounded-xl p-4 ${ans.isCorrect ? 'review-correct' : 'review-wrong'}`;
+        const answerDisplay = `Your answer: ${String.fromCharCode(65 + ans.userAnswer)} | Correct: ${String.fromCharCode(65 + quizData[idx].answer)}`;
+
+        div.innerHTML = `
+            <div class="flex justify-between items-start mb-2">
+                <span class="text-sm font-bold text-gray-400">Question ${idx + 1}</span>
+                <span class="text-xs px-2 py-1 rounded-full ${ans.isCorrect ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}">${ans.isCorrect ? 'Correct' : 'Incorrect'}</span>
+            </div>
+            <p class="font-semibold mb-2">${ans.question}</p>
+            <p class="text-sm text-gray-400 mb-2">${answerDisplay}</p>
+            <p class="text-sm text-purple-400/80">${ans.explanation}</p>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function backToResults() {
+    document.getElementById('reviewScreen').classList.add('hidden');
+    document.getElementById('resultsScreen').classList.remove('hidden');
+}
+
+function restartQuiz() {
+    currentQuestion = 0; 
+    score = 0; 
+    userAnswers = []; 
+    selectedOption = null;
+    document.getElementById('resultsScreen').classList.add('hidden');
+    document.getElementById('quizScreen').classList.remove('hidden');
+    loadQuestion();
+}
+</script>
+</body>
+</html>
